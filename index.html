@@ -10,49 +10,26 @@ body {
   font-family: -apple-system, "PingFang SC", "Noto Serif SC", serif;
   background: #0a0a0a;
   height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #999;
-}
-.loading {
-  text-align: center;
-  font-size: 14px;
 }
 </style>
 </head>
 <body>
 
-<div class="loading">正在加载守静先生AI助手...</div>
-
-<script src="https://lf-cdn.coze.cn/obj/unpkg/latest/coze/web-sdk/dist/js-umd/index.min.js"></script>
+<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.0.0-beta.5/libs/cn/index.js"></script>
 <script>
-try {
-  cozeWebSDK.init({
-    config: {
-      bot_id: '7643077863469891630',
-    },
-    auth: {
-      type: 'token',
-      token: 'pat_xTOpTnTif6VcS8LtZgopGGyOhI3taROGT01E2VNlgAWL5yzFeCMerDjKVH9EEdWT',
-      onRefreshToken: function () {
-        return 'pat_xTOpTnTif6VcS8LtZgopGGyOhI3taROGT01E2VNlgAWL5yzFeCMerDjKVH9EEdWT'
-      }
-    },
-    ui: {
-      base: {
-        lang: 'zh-CN',
-      },
-      asstBtn: {
-        isNeed: true,
-      }
-    }
-  });
-  document.querySelector('.loading').style.display = 'none';
-} catch(e) {
-  document.querySelector('.loading').textContent = '加载失败，请刷新重试';
-  console.error('Chat SDK init error:', e);
-}
+new CozeWebSDK.WebChatClient({
+  config: {
+    bot_id: '7643077863469891630',
+  },
+  componentProps: {
+    title: '守静先生',
+    lang: 'zh-CN',
+    layout: 'mobile',
+  },
+  auth: {
+    type: 'unauth'
+  }
+});
 </script>
 </body>
 </html>
