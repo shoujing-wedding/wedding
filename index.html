@@ -1,35 +1,370 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>守静先生 · 婚礼问卷</title>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: -apple-system, "PingFang SC", "Noto Serif SC", serif;
-  background: #0a0a0a;
-  height: 100vh;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>守静先生 · 婚礼主持AI助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink: #2c2c2c;
+            --stone: #8c8c8c;
+            --mist: #f5f3f0;
+            --paper: #faf9f7;
+            --gold: #c4a35a;
+            --gold-light: rgba(196, 163, 90, 0.12);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 24px;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(196, 163, 90, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(196, 163, 90, 0.03) 0%, transparent 50%),
+                var(--paper);
+        }
+
+        .container {
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .divider-top {
+            width: 40px;
+            height: 1px;
+            background: var(--gold);
+            margin: 0 auto 40px;
+            opacity: 0.6;
+        }
+
+        .brand {
+            margin-bottom: 12px;
+            letter-spacing: 8px;
+            font-size: 13px;
+            color: var(--stone);
+            font-weight: 300;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--stone);
+            line-height: 1.8;
+            margin-bottom: 48px;
+            font-weight: 300;
+        }
+
+        .subtitle em {
+            font-style: normal;
+            color: var(--gold);
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+
+        .feature {
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 20px;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        .feature-text {
+            font-size: 12px;
+            color: var(--stone);
+            letter-spacing: 1px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 14px 48px;
+            background: var(--ink);
+            color: var(--paper);
+            font-size: 15px;
+            letter-spacing: 3px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: 300;
+        }
+
+        .cta-btn:hover {
+            background: var(--gold);
+        }
+
+        .cta-btn:active {
+            transform: scale(0.98);
+        }
+
+        .footer {
+            margin-top: 56px;
+            font-size: 11px;
+            color: var(--stone);
+            opacity: 0.5;
+            letter-spacing: 1px;
+        }
+
+        .divider-bottom {
+            width: 24px;
+            height: 1px;
+            background: var(--gold);
+            margin: 16px auto;
+            opacity: 0.3;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(250, 249, 247, 0.95);
+            z-index: 9998;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--gold);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--stone);
+            letter-spacing: 2px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            display: none;
+            margin-top: 24px;
+            padding: 16px 20px;
+            background: var(--gold-light);
+            font-size: 13px;
+            color: var(--ink);
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .error-msg.active {
+            display: block;
+        }
+
+        .error-msg a {
+            color: var(--gold);
+            text-decoration: none;
+            border-bottom: 1px solid var(--gold);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 16px;
+            }
+            .title {
+                font-size: 24px;
+                letter-spacing: 3px;
+            }
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 36px;
+            }
+            .features {
+                gap: 24px;
+                margin-bottom: 36px;
+            }
+            .cta-btn {
+                padding: 12px 40px;
+                font-size: 14px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.0.0-beta.5/libs/cn/index.js"></script>
+<div class="container">
+    <div class="divider-top"></div>
+    <div class="brand">礼 · 一</div>
+    <h1 class="title">守静先生</h1>
+    <p class="subtitle">
+        婚礼主持AI助手<br>
+        <em>5分钟</em>聊出只属于你们的婚礼
+    </p>
+    <div class="features">
+        <div class="feature">
+            <div class="feature-icon">◐</div>
+            <div class="feature-text">风格定制</div>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">◇</div>
+            <div class="feature-text">仪式设计</div>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">◡</div>
+            <div class="feature-text">主持词</div>
+        </div>
+    </div>
+    <button class="cta-btn" id="startBtn" onclick="startChat()">开始对话</button>
+    <div class="error-msg" id="errorMsg">
+        如果对话窗口未能打开，请直接访问
+        <a href="https://www.coze.cn/store/agent/7643077863469891630?bot_id=true" target="_blank" rel="noopener">守静先生AI助手</a>
+        ，或联系守静先生获取帮助。
+    </div>
+    <div class="footer">
+        <div class="divider-bottom"></div>
+        哲学系婚礼主持 · 不复刻 · 只定制
+    </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">正在唤醒助手...</div>
+</div>
+
+<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/latest/libs/cn/index.js"></script>
 <script>
-new CozeWebSDK.WebChatClient({
-  config: {
-    bot_id: '7643077863469891630',
-  },
-  componentProps: {
-    title: '守静先生',
-    lang: 'zh-CN',
-    layout: 'mobile',
-  },
-  auth: {
-    type: 'unauth'
-  }
-});
+    var sdkLoaded = false;
+    var chatClient = null;
+
+    if (typeof CozeWebSDK !== 'undefined') {
+        sdkLoaded = true;
+    }
+
+    function startChat() {
+        var loadingEl = document.getElementById('loadingOverlay');
+        var errorEl = document.getElementById('errorMsg');
+        var btnEl = document.getElementById('startBtn');
+
+        if (!sdkLoaded) {
+            errorEl.classList.add('active');
+            return;
+        }
+
+        try {
+            if (!chatClient) {
+                loadingEl.classList.add('active');
+
+                chatClient = new CozeWebSDK.WebChatClient({
+                    config: {
+                        bot_id: '7643077863469891630',
+                    },
+                    auth: {
+                        type: 'token',
+                        token: 'pat_xTOpTnTif6VcS8LtZgopGGyOhI3taROGT01E2VNlgAWL5yzFeCMerDjKVH9EEdWT',
+                        onRefreshToken: async function () {
+                            return 'pat_xTOpTnTif6VcS8LtZgopGGyOhI3taROGT01E2VNlgAWL5yzFeCMerDjKVH9EEdWT';
+                        },
+                    },
+                    userInfo: {
+                        id: 'user_' + Date.now(),
+                    },
+                    ui: {
+                        base: {
+                            icon: 'https://lf-coze-web-cdn.coze.cn/obj/coze-web-cn/obric/coze/favicon.1970.png',
+                            layout: 'mobile',
+                            lang: 'zh-CN',
+                        },
+                        asstBtn: {
+                            isNeed: false,
+                        },
+                        chatBot: {
+                            title: '守静先生 · AI助手',
+                            uploadable: false,
+                        },
+                        header: {
+                            isShow: true,
+                            isNeedClose: true,
+                        },
+                        footer: {
+                            isShow: true,
+                            expressionText: '由{{name}}提供',
+                            linkvars: {
+                                name: {
+                                    text: '礼·一',
+                                    link: 'https://shoujing-wedding.github.io/wedding/'
+                                }
+                            }
+                        },
+                    },
+                });
+
+                setTimeout(function () {
+                    loadingEl.classList.remove('active');
+                    if (chatClient && typeof chatClient.showChatBot === 'function') {
+                        chatClient.showChatBot();
+                    }
+                    btnEl.textContent = '打开对话';
+                }, 1500);
+            } else {
+                if (typeof chatClient.showChatBot === 'function') {
+                    chatClient.showChatBot();
+                }
+            }
+        } catch (e) {
+            loadingEl.classList.remove('active');
+            errorEl.classList.add('active');
+            console.error('Chat SDK error:', e);
+        }
+    }
+
+    window.addEventListener('error', function (e) {
+        if (e.target && e.target.src && e.target.src.indexOf('coze') > -1) {
+            sdkLoaded = false;
+            document.getElementById('errorMsg').classList.add('active');
+            document.getElementById('startBtn').textContent = '前往网页版';
+            document.getElementById('startBtn').onclick = function () {
+                window.open('https://www.coze.cn/store/agent/7643077863469891630?bot_id=true', '_blank');
+            };
+        }
+    }, true);
 </script>
+
 </body>
 </html>
